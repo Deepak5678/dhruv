@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Camera,
   ChevronDown,
   ChevronUp,
@@ -19,6 +20,7 @@ import {
   Video,
 } from 'lucide-react';
 import { BeautyEditorPanel } from './components/BeautyEditorPanel';
+import { BeautyStudioHome } from './components/BeautyStudioHome';
 import { BottomBeautyToolbar } from './components/BottomBeautyToolbar';
 import { ExportModal } from './components/ExportModal';
 import { SIGNATURE_LOOKS, STUDIO_MODELS } from './data/beautyCatalog';
@@ -45,6 +47,7 @@ function formatTime(sec: number): string {
 }
 
 export default function App() {
+  const [showHome, setShowHome] = useState(true);
   const [mode, setMode] = useState<MediaMode>('photo');
   const [activeTab, setActiveTab] = useState<BeautyTabId>('skin');
   const [settings, setSettings] = useState<BeautySettings>(DEFAULT_BEAUTY_SETTINGS);
@@ -188,7 +191,7 @@ export default function App() {
 
   // Load and analyze photo when photoSrc or photo mode activates
   useEffect(() => {
-    if (mode !== 'photo') return;
+    if (showHome || mode !== 'photo') return;
     let cancelled = false;
 
     const loadAndAnalyze = async () => {
@@ -234,19 +237,19 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [photoSrc, mode, renderPhotoNow]);
+  }, [photoSrc, mode, showHome, renderPhotoNow]);
 
   // Re-render photo immediately when beauty settings change
   useEffect(() => {
-    if (mode === 'photo' && loadedImageRef.current && !isAnalyzing) {
+    if (!showHome && mode === 'photo' && loadedImageRef.current && !isAnalyzing) {
       const raf = requestAnimationFrame(() => renderPhotoNow());
       return () => cancelAnimationFrame(raf);
     }
-  }, [settings, mode, isAnalyzing, renderPhotoNow]);
+  }, [settings, mode, showHome, isAnalyzing, renderPhotoNow]);
 
   // Video Mode Processing Loop
   useEffect(() => {
-    if (mode !== 'video') return;
+    if (showHome || mode !== 'video') return;
     let cancelled = false;
     let rafId = 0;
 
@@ -293,11 +296,11 @@ export default function App() {
       cancelled = true;
       cancelAnimationFrame(rafId);
     };
-  }, [mode, videoSrc]);
+  }, [mode, showHome, videoSrc]);
 
   // Camera Mode Stream & Real-Time Processing Loop
   useEffect(() => {
-    if (mode !== 'camera') {
+    if (showHome || mode !== 'camera') {
       if (cameraStreamRef.current) {
         cameraStreamRef.current.getTracks().forEach((t) => t.stop());
         cameraStreamRef.current = null;
@@ -383,7 +386,7 @@ export default function App() {
         cameraStreamRef.current = null;
       }
     };
-  }, [mode]);
+  }, [mode, showHome]);
 
   // Camera Recording timer
   useEffect(() => {
@@ -626,6 +629,46 @@ export default function App() {
     setSplitPos(Math.max(5, Math.min(95, pct)));
   };
 
+  const activeModel =
+    STUDIO_MODELS.find((m) => m.id === selectedModelId) ?? STUDIO_MODELS[0];
+
+  if (showHome) {
+    return (
+      <>
+        <input
+          ref={photoInputRef}
+          type="file"
+          accept="image/jpeg,image/jpg,image/png,image/webp"
+          onChange={(e) => {
+            handlePhotoUpload(e);
+            setShowHome(false);
+          }}
+          className="hidden"
+        />
+        <BeautyStudioHome
+          selectedModel={activeModel}
+          onSelectModel={(model) => {
+            setSelectedModelId(model.id);
+            setPhotoSrc(model.src);
+          }}
+          onOpenPhotoStudio={() => {
+            setMode('photo');
+            setShowHome(false);
+          }}
+          onOpenVideoStudio={() => {
+            setMode('video');
+            setShowHome(false);
+          }}
+          onOpenCamera={() => {
+            setMode('camera');
+            setShowHome(false);
+          }}
+          onImportMedia={() => photoInputRef.current?.click()}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="flex flex-col h-dvh w-full bg-[#0B0C0F] text-[#F5F2EE] overflow-hidden select-none">
       {/* Hidden file inputs */}
@@ -659,10 +702,19 @@ export default function App() {
 
       {/* Top Navigation & Studio Action Bar */}
       <header className="relative z-30 flex items-center justify-between gap-3 px-3 sm:px-5 h-14 border-b border-white/[0.08] bg-[#101217]/95 backdrop-blur-xl shrink-0">
-        {/* Zone 1: Brand Wordmark */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 1: Back & Brand Wordmark */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowHome(true)}
+            title="Back to BeautyStudio"
+            aria-label="Back to BeautyStudio"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#D8D4CE] hover:bg-white/[0.07] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
           <span className="font-display text-2xl font-semibold tracking-tight text-[#F5F2EE] whitespace-nowrap">
-            Lumina
+            BeautyStudio
           </span>
         </div>
 
