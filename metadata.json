@@ -1,0 +1,6 @@
+{
+  "name": "Lumina Studio",
+  "description": "AI Face Beauty & Makeup Studio for Photos and Videos",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
