@@ -638,9 +638,19 @@ export default function App() {
         <input
           ref={photoInputRef}
           type="file"
-          accept="image/jpeg,image/jpg,image/png,image/webp"
+          accept="image/*"
           onChange={(e) => {
             handlePhotoUpload(e);
+            setShowHome(false);
+          }}
+          className="hidden"
+        />
+        <input
+          ref={videoInputRef}
+          type="file"
+          accept="video/*"
+          onChange={(e) => {
+            handleVideoUpload(e);
             setShowHome(false);
           }}
           className="hidden"
@@ -663,26 +673,27 @@ export default function App() {
             setMode('camera');
             setShowHome(false);
           }}
-          onImportMedia={() => photoInputRef.current?.click()}
+          onImportPhoto={() => photoInputRef.current?.click()}
+          onImportVideo={() => videoInputRef.current?.click()}
         />
       </>
     );
   }
 
   return (
-    <div className="flex flex-col h-dvh w-full bg-[#0B0C0F] text-[#F5F2EE] overflow-hidden select-none">
+    <div className="flex flex-col h-dvh w-full max-w-full bg-[#0B0C0F] text-[#F5F2EE] overflow-hidden overflow-x-hidden select-none">
       {/* Hidden file inputs */}
       <input
         ref={photoInputRef}
         type="file"
-        accept="image/jpeg,image/jpg,image/png,image/webp"
+        accept="image/*"
         onChange={handlePhotoUpload}
         className="hidden"
       />
       <input
         ref={videoInputRef}
         type="file"
-        accept="video/mp4,video/webm,video/quicktime"
+        accept="video/*"
         onChange={handleVideoUpload}
         className="hidden"
       />
@@ -701,20 +712,20 @@ export default function App() {
       <video ref={cameraVideoRef} playsInline muted className="hidden" />
 
       {/* Top Navigation & Studio Action Bar */}
-      <header className="relative z-30 flex items-center justify-between gap-3 px-3 sm:px-5 h-14 border-b border-white/[0.08] bg-[#101217]/95 backdrop-blur-xl shrink-0">
+      <header className="relative z-30 flex items-center justify-between gap-2 px-2 sm:px-5 h-14 w-full max-w-full overflow-hidden border-b border-white/[0.08] bg-[#101217]/95 backdrop-blur-xl shrink-0">
         {/* Zone 1: Back & Brand Wordmark */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 min-w-0 shrink">
           <button
             type="button"
             onClick={() => setShowHome(true)}
-            title="Back to BeautyStudio"
-            aria-label="Back to BeautyStudio"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#D8D4CE] hover:bg-white/[0.07] transition-colors"
+            title="Back to AI BeautyStudio"
+            aria-label="Back to AI BeautyStudio"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#D8D4CE] hover:bg-white/[0.07] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <span className="font-display text-2xl font-semibold tracking-tight text-[#F5F2EE] whitespace-nowrap">
-            BeautyStudio
+          <span className="font-display text-lg sm:text-2xl font-semibold tracking-tight text-[#F5F2EE] whitespace-nowrap truncate">
+            AI BeautyStudio
           </span>
         </div>
 
@@ -722,7 +733,7 @@ export default function App() {
         <div
           role="tablist"
           aria-label="Studio Mode"
-          className="flex items-center p-1 rounded-xl bg-white/[0.05] border border-white/[0.06] shrink-0"
+          className="hidden md:flex items-center p-1 rounded-xl bg-white/[0.05] border border-white/[0.06] shrink-0"
         >
           {(
             [
@@ -752,15 +763,15 @@ export default function App() {
           })}
         </div>
 
-        {/* Zone 3: Undo / Redo / Reset / Save */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        {/* Zone 3: Undo / Redo / Reset / Download */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             onClick={handleUndo}
             disabled={history.past.length === 0}
             title="Undo"
             aria-label="Undo"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#D8D4CE] hover:bg-white/[0.07] disabled:opacity-30 transition-colors"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#D8D4CE] hover:bg-white/[0.07] disabled:opacity-30 transition-colors"
           >
             <Undo2 className="w-4 h-4" />
           </button>
@@ -770,7 +781,7 @@ export default function App() {
             disabled={history.future.length === 0}
             title="Redo"
             aria-label="Redo"
-            className="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl text-[#D8D4CE] hover:bg-white/[0.07] disabled:opacity-30 transition-colors"
+            className="hidden sm:flex h-9 w-9 items-center justify-center rounded-xl text-[#D8D4CE] hover:bg-white/[0.07] disabled:opacity-30 transition-colors"
           >
             <Redo2 className="w-4 h-4" />
           </button>
@@ -779,7 +790,7 @@ export default function App() {
             onClick={handleReset}
             title="Reset all adjustments"
             aria-label="Reset all adjustments"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#D8D4CE] hover:bg-white/[0.07] transition-colors"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#D8D4CE] hover:bg-white/[0.07] transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -787,22 +798,68 @@ export default function App() {
             type="button"
             onClick={() => setExportOpen(true)}
             disabled={mode === 'camera' || (mode === 'video' && !videoSrc)}
-            className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#E8B4A0] text-[#0B0C0F] text-xs font-semibold whitespace-nowrap hover:bg-[#f1c6b6] disabled:opacity-40 transition-colors"
+            className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#E8B4A0] text-[#0B0C0F] text-xs font-semibold whitespace-nowrap hover:bg-[#f1c6b6] disabled:opacity-40 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Save</span>
+            <span>Export</span>
           </button>
         </div>
       </header>
 
+      {/* Mobile Compact Mode Switcher Row (prevents header overflow on narrow phones) */}
+      <div
+        role="tablist"
+        aria-label="Mobile Studio Mode"
+        className="flex md:hidden items-center justify-between gap-1.5 px-2.5 py-1.5 w-full max-w-full overflow-hidden border-b border-white/[0.06] bg-[#0E1015] shrink-0"
+      >
+        <div className="flex items-center gap-1 p-0.5 rounded-xl bg-white/[0.05] border border-white/[0.06]">
+          {(
+            [
+              { id: 'photo', label: 'Photo', Icon: ImageIcon },
+              { id: 'video', label: 'Video', Icon: Film },
+              { id: 'camera', label: 'Camera', Icon: Camera },
+            ] as const
+          ).map(({ id, label, Icon }) => {
+            const active = mode === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMode(id)}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors ${
+                  active
+                    ? 'bg-[#E8B4A0] text-[#0B0C0F]'
+                    : 'text-[#B4AFA8] hover:text-white'
+                }`}
+              >
+                <Icon className="w-3 h-3" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setExportOpen(true)}
+          disabled={mode === 'camera' || (mode === 'video' && !videoSrc)}
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#E8B4A0]/15 border border-[#E8B4A0]/40 text-[#E8B4A0] text-[11px] font-semibold whitespace-nowrap disabled:opacity-35"
+        >
+          <Download className="w-3 h-3" />
+          <span>{mode === 'video' ? 'Download Video' : 'Download Photo'}</span>
+        </button>
+      </div>
+
       {/* Main Workspace Area: Preview Stage + Inspector Panel */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
-        {/* Large Photo / Video Preview Stage */}
-        <main className="relative flex-1 min-h-0 flex flex-col items-center justify-center bg-[#07080A] overflow-hidden p-2 sm:p-4">
+      <div className="flex-1 min-h-0 w-full max-w-full flex flex-col lg:flex-row overflow-hidden">
+        {/* Large Photo / Video Preview Stage — always >= 42% of viewport height on mobile */}
+        <main className="relative flex-[1.35] min-h-[42dvh] sm:min-h-[45dvh] lg:min-h-0 w-full max-w-full flex flex-col items-center justify-center bg-[#07080A] overflow-hidden p-2 sm:p-4">
           {/* Top-left Media & Looks Quick Strip */}
-          <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+          <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
             {/* Portrait / Import Switcher */}
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#101217]/80 backdrop-blur-md border border-white/[0.08] pointer-events-auto overflow-x-auto no-scrollbar max-w-[65%]">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#101217]/82 backdrop-blur-md border border-white/[0.08] pointer-events-auto overflow-x-auto no-scrollbar max-w-[66%]">
               {mode === 'photo' &&
                 STUDIO_MODELS.map((m) => (
                   <button
@@ -1004,12 +1061,12 @@ export default function App() {
 
             {/* Video Transport Bar */}
             {mode === 'video' && videoSrc && (
-              <div className="absolute bottom-3 left-3 right-3 z-20 flex items-center gap-3 px-3 py-2 rounded-xl bg-[#101217]/88 backdrop-blur-md border border-white/[0.08]">
+              <div className="absolute bottom-2.5 left-2.5 right-2.5 z-20 flex items-center gap-2 sm:gap-3 px-2.5 sm:px-3 py-2 rounded-xl bg-[#101217]/90 backdrop-blur-md border border-white/[0.08]">
                 <button
                   type="button"
                   onClick={handleToggleVideoPlay}
                   aria-label={isVideoPlaying ? 'Pause video' : 'Play video'}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E8B4A0] text-[#0B0C0F] shrink-0"
+                  className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg bg-[#E8B4A0] text-[#0B0C0F] shrink-0"
                 >
                   {isVideoPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 </button>
@@ -1025,11 +1082,19 @@ export default function App() {
                     if (videoElRef.current) videoElRef.current.currentTime = t;
                     setVideoTime(t);
                   }}
-                  className="studio-slider flex-1"
+                  className="studio-slider flex-1 min-w-0"
                 />
-                <span className="font-mono-num text-xs text-[#D8D4CE] shrink-0">
+                <span className="font-mono-num text-[11px] sm:text-xs text-[#D8D4CE] shrink-0">
                   {formatTime(videoTime)} / {formatTime(videoDuration)}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setExportOpen(true)}
+                  className="flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[#E8B4A0] text-[#0B0C0F] text-[11px] font-semibold whitespace-nowrap shrink-0 hover:bg-[#f1c6b6]"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Download</span>
+                </button>
               </div>
             )}
 
@@ -1083,7 +1148,7 @@ export default function App() {
         </main>
 
         {/* Dedicated Editing Panel: Desktop Right Sidebar + Mobile Collapsible Sheet */}
-        <aside className="lg:w-[350px] xl:w-[380px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/[0.08] bg-[#111318]/95 backdrop-blur-xl flex flex-col">
+        <aside className="lg:w-[350px] xl:w-[380px] w-full max-w-full shrink-0 border-t lg:border-t-0 lg:border-l border-white/[0.08] bg-[#111318]/95 backdrop-blur-xl flex flex-col overflow-hidden">
           {/* Mobile sheet collapse handle */}
           <button
             type="button"
@@ -1100,8 +1165,8 @@ export default function App() {
 
           <div
             className={`${
-              mobilePanelOpen ? 'max-h-[32vh] lg:max-h-none' : 'max-h-0 lg:max-h-none hidden lg:block'
-            } flex-1 overflow-y-auto px-4 py-3`}
+              mobilePanelOpen ? 'max-h-[26dvh] sm:max-h-[30dvh] lg:max-h-none' : 'max-h-0 lg:max-h-none hidden lg:block'
+            } flex-1 overflow-y-auto overflow-x-hidden px-4 py-3`}
           >
             <BeautyEditorPanel
               activeTab={activeTab}

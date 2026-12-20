@@ -79,10 +79,10 @@ data class StudioModelPreset(
 )
 
 val INDIAN_STUDIO_MODELS = listOf(
-    StudioModelPreset("aanya", "Aanya", "Fair radiant waves", R.drawable.model_aanya),
-    StudioModelPreset("meera", "Meera", "Graceful smile & teeth", R.drawable.model_meera),
-    StudioModelPreset("ananya", "Ananya", "Porcelain sleek hair", R.drawable.model_ananya),
-    StudioModelPreset("kavya", "Kavya", "Luminous soft curls", R.drawable.model_kavya)
+    StudioModelPreset("aanya", "Aanya", "Sleek high bun updo", R.drawable.model_aanya),
+    StudioModelPreset("meera", "Meera", "Side-parted waves & smile", R.drawable.model_meera),
+    StudioModelPreset("ananya", "Ananya", "French bob & curtain bangs", R.drawable.model_ananya),
+    StudioModelPreset("kavya", "Kavya", "Defined curly ringlets", R.drawable.model_kavya)
 )
 
 data class NamedColor(val name: String, val color: Color)

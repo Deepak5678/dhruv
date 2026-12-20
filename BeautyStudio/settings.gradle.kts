@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BeautyStudio"
+rootProject.name = "AI BeautyStudio"
 include(":app")

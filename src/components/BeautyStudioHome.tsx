@@ -9,7 +9,8 @@ interface BeautyStudioHomeProps {
   onOpenPhotoStudio: () => void;
   onOpenVideoStudio: () => void;
   onOpenCamera: () => void;
-  onImportMedia: () => void;
+  onImportPhoto: () => void;
+  onImportVideo: () => void;
 }
 
 export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
@@ -18,12 +19,13 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
   onOpenPhotoStudio,
   onOpenVideoStudio,
   onOpenCamera,
-  onImportMedia,
+  onImportPhoto,
+  onImportVideo,
 }) => {
   return (
-    <div className="relative flex flex-col lg:flex-row h-dvh w-full bg-[#0B0C0F] text-[#F5F2EE] overflow-hidden select-none">
+    <div className="relative flex flex-col lg:flex-row h-dvh w-full max-w-full bg-[#0B0C0F] text-[#F5F2EE] overflow-hidden select-none">
       {/* Portrait Hero Canvas */}
-      <div className="relative flex-1 lg:flex-[1.1] min-h-0 overflow-hidden bg-[#07080A]">
+      <div className="relative flex-1 min-h-[42dvh] lg:flex-[1.1] lg:min-h-0 overflow-hidden bg-[#07080A]">
         <img
           src={selectedModel.src}
           alt={selectedModel.name}
@@ -32,16 +34,16 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
         />
         {/* Measured contrast scrim */}
         <div
-          className="absolute inset-0 bg-gradient-to-t from-[#0B0C0F] via-[#0B0C0F]/35 to-[#0B0C0F]/55 lg:bg-gradient-to-r lg:from-[#0B0C0F]/20 lg:via-transparent lg:to-[#0B0C0F]"
+          className="absolute inset-0 bg-gradient-to-t from-[#0B0C0F] via-[#0B0C0F]/25 to-[#0B0C0F]/55 lg:bg-gradient-to-r lg:from-[#0B0C0F]/20 lg:via-transparent lg:to-[#0B0C0F]"
           aria-hidden="true"
         />
 
         {/* Mobile Top Title Header — First Display Page Name */}
-        <div className="lg:hidden absolute top-0 left-0 right-0 px-5 pt-6">
-          <h1 className="font-display text-[44px] font-semibold leading-none tracking-tight text-[#F5F2EE]">
-            BeautyStudio
+        <div className="lg:hidden absolute top-0 left-0 right-0 px-5 pt-5">
+          <h1 className="font-display text-[38px] sm:text-[44px] font-semibold leading-none tracking-tight text-[#F5F2EE] drop-shadow">
+            AI BeautyStudio
           </h1>
-          <p className="mt-1.5 text-xs text-[#D8D4CE]">
+          <p className="mt-1.5 text-xs text-[#E4DFD8]">
             Photo · Video · Makeup Studio
           </p>
         </div>
@@ -56,11 +58,11 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
       </div>
 
       {/* Controls Column (Desktop right panel / Mobile bottom overlay dock) */}
-      <div className="relative z-10 w-full lg:w-[460px] xl:w-[500px] shrink-0 bg-[#0B0C0F] lg:border-l lg:border-white/[0.08] flex flex-col justify-between px-5 sm:px-8 lg:px-10 py-5 lg:py-10 -mt-12 lg:mt-0 rounded-t-3xl lg:rounded-none">
+      <div className="relative z-10 w-full max-w-full lg:w-[460px] xl:w-[500px] shrink-0 bg-[#0B0C0F] lg:border-l lg:border-white/[0.08] flex flex-col justify-between px-4 sm:px-8 lg:px-10 py-4 sm:py-5 lg:py-10 -mt-10 lg:mt-0 rounded-t-3xl lg:rounded-none">
         {/* Desktop Title Zone */}
         <div className="hidden lg:block">
-          <h1 className="font-display text-[56px] font-semibold leading-[1.02] tracking-tight text-[#F5F2EE] text-balance">
-            BeautyStudio
+          <h1 className="font-display text-[52px] font-semibold leading-[1.02] tracking-tight text-[#F5F2EE] text-balance">
+            AI BeautyStudio
           </h1>
           <p className="mt-3 text-sm text-[#A8A39C] leading-relaxed max-w-sm">
             Professional AI face beauty, makeup artistry, hair colour, contact lenses, and real-time video retouching.
@@ -68,17 +70,17 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
         </div>
 
         {/* Model Selector & Launch Actions */}
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5">
           <div>
-            <div className="flex items-center justify-between mb-2.5">
+            <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-medium text-[#B8B3AC]">
                 Studio Models
               </span>
               <span className="text-xs text-[#E8B4A0] lg:hidden">
-                {selectedModel.name}
+                {selectedModel.name} · {selectedModel.caption}
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-4 gap-2">
               {STUDIO_MODELS.map((model) => {
                 const active = model.id === selectedModel.id;
                 return (
@@ -92,7 +94,7 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
                       className={`w-full aspect-[3/4] rounded-xl overflow-hidden transition-all duration-150 ${
                         active
                           ? 'ring-2 ring-[#E8B4A0] ring-offset-2 ring-offset-[#0B0C0F]'
-                          : 'ring-1 ring-white/15 opacity-80 group-hover:opacity-100'
+                          : 'ring-1 ring-white/15 opacity-85 group-hover:opacity-100'
                       }`}
                     >
                       <img
@@ -103,7 +105,7 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
                       />
                     </div>
                     <span
-                      className={`mt-1.5 text-xs font-medium transition-colors ${
+                      className={`mt-1 text-[11px] sm:text-xs font-medium transition-colors ${
                         active ? 'text-[#E8B4A0]' : 'text-[#C8C3BC] group-hover:text-white'
                       }`}
                     >
@@ -119,34 +121,42 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
           <button
             type="button"
             onClick={onOpenPhotoStudio}
-            className="w-full min-h-[50px] px-5 rounded-xl bg-[#E8B4A0] text-[#0B0C0F] text-sm font-semibold hover:bg-[#f1c6b6] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+            className="w-full min-h-[48px] px-5 rounded-xl bg-[#E8B4A0] text-[#0B0C0F] text-sm font-semibold hover:bg-[#f1c6b6] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
           >
             <ImageIcon className="w-4 h-4" />
-            <span>Open BeautyStudio Editor</span>
+            <span>Open AI BeautyStudio</span>
           </button>
 
           {/* Secondary Mode Launch Buttons */}
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button
               type="button"
-              onClick={onImportMedia}
-              className="min-h-[46px] px-3 rounded-xl bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-[#F5F2EE] hover:bg-white/[0.11] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+              onClick={onImportPhoto}
+              className="min-h-[42px] px-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-[#F5F2EE] hover:bg-white/[0.11] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5 text-[#E8B4A0]" />
-              <span>Import</span>
+              <span>Import Photo</span>
+            </button>
+            <button
+              type="button"
+              onClick={onImportVideo}
+              className="min-h-[42px] px-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-[#F5F2EE] hover:bg-white/[0.11] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+            >
+              <Film className="w-3.5 h-3.5 text-[#E8B4A0]" />
+              <span>Import Video</span>
             </button>
             <button
               type="button"
               onClick={onOpenVideoStudio}
-              className="min-h-[46px] px-3 rounded-xl bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-[#F5F2EE] hover:bg-white/[0.11] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="min-h-[42px] px-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-[#F5F2EE] hover:bg-white/[0.11] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <Film className="w-3.5 h-3.5 text-[#E8B4A0]" />
-              <span>Video</span>
+              <span>Video Studio</span>
             </button>
             <button
               type="button"
               onClick={onOpenCamera}
-              className="min-h-[46px] px-3 rounded-xl bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-[#F5F2EE] hover:bg-white/[0.11] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="min-h-[42px] px-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-[#F5F2EE] hover:bg-white/[0.11] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <Camera className="w-3.5 h-3.5 text-[#E8B4A0]" />
               <span>Camera</span>

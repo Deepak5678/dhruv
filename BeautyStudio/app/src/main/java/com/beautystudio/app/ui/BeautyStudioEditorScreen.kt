@@ -20,9 +20,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.beautystudio.app.model.*
@@ -36,109 +38,193 @@ private val TextMuted = Color(0xFFB4AFA8)
 @Composable
 fun BeautyStudioEditorScreen(
     state: BeautyState,
+    isVideoMode: Boolean,
+    hasExportableMedia: Boolean,
     onStateChange: (BeautyState) -> Unit,
     onBackHome: () -> Unit,
-    onSaveClick: () -> Unit,
+    onExportClick: (resolution: String, shareAfter: Boolean) -> Unit,
     onUndoClick: () -> Unit,
     onRedoClick: () -> Unit,
     onResetClick: () -> Unit,
-    onImportClick: () -> Unit,
+    onImportPhotoClick: () -> Unit,
+    onImportVideoClick: () -> Unit,
     canUndo: Boolean,
     canRedo: Boolean,
     previewContent: @Composable BoxScope.() -> Unit
 ) {
     var activeTab by remember { mutableStateOf(BeautyTab.SKIN) }
+    var showExportDialog by remember { mutableStateOf(false) }
+    var selectedResolution by remember { mutableStateOf(if (isVideoMode) "1080p" else "Original") }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianBg)
             .systemBarsPadding()
+            .clipToBounds()
     ) {
-        // Top Action Bar
+        // Top Action Bar — constrained width so narrow Android screens never shift
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
-                .padding(horizontal = 8.dp),
+                .height(54.dp)
+                .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBackHome) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                IconButton(
+                    onClick = onBackHome,
+                    modifier = Modifier.size(36.dp)
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back to BeautyStudio",
-                        tint = TextPrimary
+                        contentDescription = "Back to AI BeautyStudio",
+                        tint = TextPrimary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
                 Text(
-                    text = "BeautyStudio",
+                    text = "AI BeautyStudio",
                     color = TextPrimary,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 2.dp)
                 )
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onImportClick) {
-                    Icon(Icons.Rounded.Upload, contentDescription = "Import", tint = TextPrimary)
-                }
-                IconButton(onClick = onUndoClick, enabled = canUndo) {
+                IconButton(
+                    onClick = onUndoClick,
+                    enabled = canUndo,
+                    modifier = Modifier.size(34.dp)
+                ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.Undo,
                         contentDescription = "Undo",
-                        tint = if (canUndo) TextPrimary else TextMuted.copy(alpha = 0.35f)
+                        tint = if (canUndo) TextPrimary else TextMuted.copy(alpha = 0.35f),
+                        modifier = Modifier.size(19.dp)
                     )
                 }
-                IconButton(onClick = onRedoClick, enabled = canRedo) {
+                IconButton(
+                    onClick = onRedoClick,
+                    enabled = canRedo,
+                    modifier = Modifier.size(34.dp)
+                ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.Redo,
                         contentDescription = "Redo",
-                        tint = if (canRedo) TextPrimary else TextMuted.copy(alpha = 0.35f)
+                        tint = if (canRedo) TextPrimary else TextMuted.copy(alpha = 0.35f),
+                        modifier = Modifier.size(19.dp)
                     )
                 }
-                IconButton(onClick = onResetClick) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Reset", tint = TextPrimary)
-                }
-                Button(
-                    onClick = onSaveClick,
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ChampagneAccent),
-                    modifier = Modifier.height(36.dp)
+                IconButton(
+                    onClick = onResetClick,
+                    modifier = Modifier.size(34.dp)
                 ) {
-                    Text("Save", color = ObsidianBg, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Icon(
+                        Icons.Rounded.Refresh,
+                        contentDescription = "Reset",
+                        tint = TextPrimary,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+                Button(
+                    onClick = { showExportDialog = true },
+                    enabled = hasExportableMedia,
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ChampagneAccent,
+                        disabledContainerColor = ChampagneAccent.copy(alpha = 0.35f)
+                    ),
+                    modifier = Modifier.height(34.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Download,
+                        contentDescription = null,
+                        tint = ObsidianBg,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Export",
+                        color = ObsidianBg,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
             }
         }
 
-        // Large Photo / Video / Camera Preview Stage
+        // Compact Import & Download Quick Action Strip (Photo / Video always 1 tap away)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFF0E1015))
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CompactActionChip(
+                label = "Photo",
+                icon = Icons.Rounded.PhotoLibrary,
+                onClick = onImportPhotoClick,
+                modifier = Modifier.weight(1f)
+            )
+            CompactActionChip(
+                label = "Video",
+                icon = Icons.Rounded.VideoLibrary,
+                onClick = onImportVideoClick,
+                modifier = Modifier.weight(1f)
+            )
+            CompactActionChip(
+                label = if (isVideoMode) "Save Video" else "Save Photo",
+                icon = Icons.Rounded.Download,
+                highlighted = true,
+                enabled = hasExportableMedia,
+                onClick = { showExportDialog = true },
+                modifier = Modifier.weight(1.25f)
+            )
+        }
+
+        // Prominent Photo / Video / Camera Preview Stage — always >= 1/3 of screen (typically ~52-58%)
         Box(
             modifier = Modifier
-                .weight(1f)
+                .weight(1.45f)
                 .fillMaxWidth()
-                .background(Color(0xFF07080A)),
+                .heightIn(min = 290.dp)
+                .background(Color(0xFF07080A))
+                .clipToBounds(),
             contentAlignment = Alignment.Center,
             content = previewContent
         )
 
-        // Dedicated Tool Controls Panel
+        // Dedicated Tool Controls Panel (capped so preview stays large and clear)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 248.dp)
+                .heightIn(max = 212.dp)
                 .background(GlassSurface)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
             Text(
                 text = activeTab.label,
                 color = TextPrimary,
-                fontSize = 15.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             when (activeTab) {
                 BeautyTab.SKIN -> {
@@ -444,42 +530,202 @@ fun BeautyStudioEditorScreen(
             }
         }
 
-        // Smooth Horizontal Scrolling Bottom Beauty Toolbar
-        LazyRow(
+        // Smooth Horizontal Scrolling Bottom Beauty Toolbar — clipped to screen width
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color(0xFF101217))
-                .padding(vertical = 8.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .clipToBounds()
         ) {
-            items(BeautyTab.entries) { tab ->
-                val selected = tab == activeTab
-                Column(
-                    modifier = Modifier
-                        .widthIn(min = 68.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (selected) ChampagneAccent.copy(alpha = 0.16f) else Color.Transparent)
-                        .clickable { activeTab = tab }
-                        .padding(horizontal = 12.dp, vertical = 9.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        imageVector = tabIcon(tab),
-                        contentDescription = tab.label,
-                        tint = if (selected) ChampagneAccent else TextMuted,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = tab.label,
-                        color = if (selected) ChampagneAccent else TextMuted,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1
-                    )
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(BeautyTab.entries) { tab ->
+                    val selected = tab == activeTab
+                    Column(
+                        modifier = Modifier
+                            .widthIn(min = 66.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (selected) ChampagneAccent.copy(alpha = 0.16f) else Color.Transparent)
+                            .clickable { activeTab = tab }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            imageVector = tabIcon(tab),
+                            contentDescription = tab.label,
+                            tint = if (selected) ChampagneAccent else TextMuted,
+                            modifier = Modifier.size(19.dp)
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        Text(
+                            text = tab.label,
+                            color = if (selected) ChampagneAccent else TextMuted,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
                 }
             }
+        }
+    }
+
+    // Export / Download Dialog (Android Gallery & Share Sheet)
+    if (showExportDialog) {
+        AlertDialog(
+            onDismissRequest = { showExportDialog = false },
+            containerColor = Color(0xFF14161D),
+            title = {
+                Text(
+                    text = if (isVideoMode) "Export Video" else "Export Photo",
+                    color = TextPrimary,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = if (isVideoMode) {
+                            "Choose quality to save to Movies/AI BeautyStudio"
+                        } else {
+                            "Choose quality to save to Pictures/AI BeautyStudio"
+                        },
+                        color = TextMuted,
+                        fontSize = 12.sp
+                    )
+                    val options = listOf("Original", "720p", "1080p", "4K")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        options.forEach { res ->
+                            val isSelected = selectedResolution == res
+                            Surface(
+                                onClick = { selectedResolution = res },
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (isSelected) ChampagneAccent else Color.White.copy(alpha = 0.08f),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(vertical = 10.dp)
+                                ) {
+                                    Text(
+                                        text = res,
+                                        color = if (isSelected) ObsidianBg else TextPrimary,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            showExportDialog = false
+                            onExportClick(selectedResolution, true)
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Share,
+                            contentDescription = null,
+                            tint = ChampagneAccent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Save & Share", color = TextPrimary, fontSize = 13.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showExportDialog = false
+                        onExportClick(selectedResolution, false)
+                    },
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = ChampagneAccent)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Download,
+                        contentDescription = null,
+                        tint = ObsidianBg,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = if (isVideoMode) "Download Video" else "Download Photo",
+                        color = ObsidianBg,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showExportDialog = false }) {
+                    Text("Cancel", color = TextMuted)
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun CompactActionChip(
+    label: String,
+    icon: ImageVector,
+    highlighted: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val bgColor = if (highlighted) ChampagneAccent.copy(alpha = if (enabled) 0.18f else 0.08f) else Color.White.copy(alpha = 0.06f)
+    val contentColor = if (highlighted) ChampagneAccent.copy(alpha = if (enabled) 1f else 0.4f) else TextPrimary
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(9.dp),
+        color = bgColor,
+        modifier = modifier
+            .height(34.dp)
+            .border(
+                width = 1.dp,
+                color = if (highlighted) ChampagneAccent.copy(alpha = if (enabled) 0.45f else 0.15f) else Color.White.copy(alpha = 0.08f),
+                shape = RoundedCornerShape(9.dp)
+            )
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 6.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = contentColor,
+                modifier = Modifier.size(15.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = label,
+                color = contentColor,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

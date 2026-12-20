@@ -60,10 +60,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     if (blob) {
       setLastBlob(blob);
       const ext = isVideo ? 'webm' : format;
-      triggerDownload(blob, `lumina-studio-${resolution}.${ext}`);
-      setStatusMessage('Saved to device.');
+      triggerDownload(blob, `ai-beautystudio-${resolution}.${ext}`);
+      setStatusMessage(`${isVideo ? 'Video' : 'Photo'} downloaded to your device.`);
     } else {
-      setStatusMessage('Export could not be completed. Please verify media is loaded.');
+      setStatusMessage(
+        isVideo
+          ? 'Please import or load a video before exporting.'
+          : 'Export could not be completed. Please verify photo is loaded.'
+      );
     }
   };
 
@@ -86,13 +90,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
 
     const ext = isVideo ? 'webm' : format;
-    const file = new File([blob], `lumina-studio.${ext}`, { type: blob.type });
+    const file = new File([blob], `ai-beautystudio.${ext}`, { type: blob.type });
 
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({
-          title: 'Lumina Studio Edit',
-          text: 'Created with Lumina Studio',
+          title: 'AI BeautyStudio Edit',
+          text: 'Created with AI BeautyStudio',
           files: [file],
         });
         setStatusMessage(`Shared to ${platformLabel}.`);
@@ -102,7 +106,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       }
     }
 
-    triggerDownload(blob, `lumina-studio-${platformLabel.toLowerCase()}.${ext}`);
+    triggerDownload(blob, `ai-beautystudio-${platformLabel.toLowerCase()}.${ext}`);
     setStatusMessage(`Downloaded file ready for ${platformLabel}.`);
   };
 
@@ -117,10 +121,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div>
             <h2 className="text-lg font-semibold text-[#F5F2EE]">
-              Export {isVideo ? 'Video' : 'Photo'}
+              Download {isVideo ? 'Video' : 'Photo'}
             </h2>
             <p className="text-xs text-[#8D8A86]">
-              Choose resolution, format, and watermark preference
+              Save to your Android phone or laptop
             </p>
           </div>
           <button
@@ -249,7 +253,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             className="w-full min-h-[46px] rounded-xl bg-[#E8B4A0] text-[#0B0C0F] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#f0c3b2] disabled:opacity-50 transition-colors"
           >
             <Download className="h-4 w-4" />
-            <span>{isExporting ? 'Exporting...' : `Save ${isVideo ? 'Video' : 'Photo'}`}</span>
+            <span>
+              {isExporting
+                ? 'Exporting...'
+                : `Download ${isVideo ? 'Video' : 'Photo'}`}
+            </span>
           </button>
 
           <div className="grid grid-cols-3 gap-2">

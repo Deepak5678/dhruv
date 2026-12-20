@@ -66,6 +66,7 @@ dependencies {
     // Media3 Playback & Frame-by-Frame Video Transformer
     val media3Version = "1.5.0"
     implementation("androidx.media3:media3-exoplayer:$media3Version")
+    implementation("androidx.media3:media3-ui:$media3Version")
     implementation("androidx.media3:media3-transformer:$media3Version")
     implementation("androidx.media3:media3-effect:$media3Version")
     implementation("androidx.media3:media3-common:$media3Version")

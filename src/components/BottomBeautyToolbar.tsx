@@ -53,21 +53,25 @@ export const BottomBeautyToolbar: React.FC<BottomBeautyToolbarProps> = ({
 
   const handleSelect = (id: BeautyTabId, e: React.MouseEvent<HTMLButtonElement>) => {
     onSelectTab(id);
-    e.currentTarget.scrollIntoView({
+    const container = scrollRef.current;
+    if (!container) return;
+    const btn = e.currentTarget;
+    const targetLeft =
+      btn.offsetLeft - container.clientWidth / 2 + btn.offsetWidth / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
       behavior: 'smooth',
-      inline: 'center',
-      block: 'nearest',
     });
   };
 
   return (
     <nav
       aria-label="Beauty editing tools"
-      className="relative z-30 border-t border-white/[0.08] bg-[#101217]/95 backdrop-blur-xl"
+      className="relative z-30 w-full max-w-full overflow-hidden border-t border-white/[0.08] bg-[#101217]/95 backdrop-blur-xl shrink-0"
     >
       <div
         ref={scrollRef}
-        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 py-2"
+        className="flex w-full max-w-full items-center gap-1.5 overflow-x-auto overscroll-x-contain no-scrollbar px-3 py-2"
       >
         {BOTTOM_TOOLBAR_ITEMS.map((item) => {
           const Icon = TAB_ICONS[item.id];

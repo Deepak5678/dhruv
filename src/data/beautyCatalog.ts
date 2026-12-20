@@ -13,26 +13,26 @@ export const STUDIO_MODELS: StudioModel[] = [
   {
     id: 'aanya',
     name: 'Aanya',
-    caption: 'Radiant fair skin & waves',
-    src: '/src/assets/images/indian_model_aanya_1797605347631.jpg',
+    caption: 'Sleek high bun updo',
+    src: '/src/assets/images/indian_closeup_aanya_bun_1797739092064.jpg',
   },
   {
     id: 'meera',
     name: 'Meera',
-    caption: 'Graceful smile & teeth',
-    src: '/src/assets/images/indian_model_meera_1797605348066.jpg',
+    caption: 'Side-parted waves & smile',
+    src: '/src/assets/images/indian_closeup_meera_waves_1797739093597.jpg',
   },
   {
     id: 'ananya',
     name: 'Ananya',
-    caption: 'Porcelain glow & sleek hair',
-    src: '/src/assets/images/indian_model_ananya_1797605346815.jpg',
+    caption: 'French bob & curtain bangs',
+    src: '/src/assets/images/indian_closeup_ananya_bob_1797739092737.jpg',
   },
   {
     id: 'kavya',
     name: 'Kavya',
-    caption: 'Luminous skin & soft curls',
-    src: '/src/assets/images/indian_model_kavya_1797605347423.jpg',
+    caption: 'Defined curly ringlets',
+    src: '/src/assets/images/indian_closeup_kavya_curls_1797739093873.jpg',
   },
 ];
 
