@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Elegant subtle ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFE8B4A0"
+        android:strokeWidth="2.5"
+        android:strokeAlpha="0.85"
+        android:pathData="M54,28 A26,26 0 1,0 54,80 A26,26 0 1,0 54,28 Z" />
+    <!-- Four-point beauty sparkle star -->
+    <path
+        android:fillColor="#FFE8B4A0"
+        android:pathData="M54,32 C55.5,46 62,52.5 76,54 C62,55.5 55.5,62 54,76 C52.5,62 46,55.5 32,54 C46,52.5 52.5,46 54,32 Z" />
+    <!-- Small accent sparkle -->
+    <path
+        android:fillColor="#FFF5F2EE"
+        android:pathData="M70,34 C70.6,37.8 72.2,39.4 76,40 C72.2,40.6 70.6,42.2 70,46 C69.4,42.2 67.8,40.6 64,40 C67.8,39.4 69.4,37.8 70,34 Z" />
+</vector>

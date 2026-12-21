@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, Film, Image as ImageIcon, Upload } from 'lucide-react';
+import { Camera, Download, Film, Image as ImageIcon, Upload } from 'lucide-react';
 import { STUDIO_MODELS } from '../data/beautyCatalog';
 import { StudioModel } from '../types/beauty';
 

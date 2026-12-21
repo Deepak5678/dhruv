@@ -23,33 +23,49 @@ data class FrameFaceAnalysis(
 class FaceLandmarkAndSegmenter(context: Context, isVideoMode: Boolean) {
     private val runningMode = if (isVideoMode) RunningMode.VIDEO else RunningMode.IMAGE
 
-    private val faceLandmarker: FaceLandmarker = FaceLandmarker.createFromOptions(
-        context,
-        FaceLandmarker.FaceLandmarkerOptions.builder()
-            .setBaseOptions(
-                BaseOptions.builder()
-                    .setModelAssetPath("face_landmarker.task")
-                    .setDelegate(Delegate.GPU)
+    private val faceLandmarker: FaceLandmarker = run {
+        fun buildWith(delegate: Delegate): FaceLandmarker =
+            FaceLandmarker.createFromOptions(
+                context,
+                FaceLandmarker.FaceLandmarkerOptions.builder()
+                    .setBaseOptions(
+                        BaseOptions.builder()
+                            .setModelAssetPath("face_landmarker.task")
+                            .setDelegate(delegate)
+                            .build()
+                    )
+                    .setRunningMode(runningMode)
+                    .setNumFaces(1)
                     .build()
             )
-            .setRunningMode(runningMode)
-            .setNumFaces(1)
-            .build()
-    )
+        try {
+            buildWith(Delegate.GPU)
+        } catch (_: Throwable) {
+            buildWith(Delegate.CPU)
+        }
+    }
 
-    private val segmenter: ImageSegmenter = ImageSegmenter.createFromOptions(
-        context,
-        ImageSegmenter.ImageSegmenterOptions.builder()
-            .setBaseOptions(
-                BaseOptions.builder()
-                    .setModelAssetPath("selfie_multiclass_256x256.tflite")
-                    .setDelegate(Delegate.GPU)
+    private val segmenter: ImageSegmenter = run {
+        fun buildWith(delegate: Delegate): ImageSegmenter =
+            ImageSegmenter.createFromOptions(
+                context,
+                ImageSegmenter.ImageSegmenterOptions.builder()
+                    .setBaseOptions(
+                        BaseOptions.builder()
+                            .setModelAssetPath("selfie_multiclass_256x256.tflite")
+                            .setDelegate(delegate)
+                            .build()
+                    )
+                    .setRunningMode(runningMode)
+                    .setOutputConfidenceMasks(true)
                     .build()
             )
-            .setRunningMode(runningMode)
-            .setOutputConfidenceMasks(true)
-            .build()
-    )
+        try {
+            buildWith(Delegate.GPU)
+        } catch (_: Throwable) {
+            buildWith(Delegate.CPU)
+        }
+    }
 
     private var prevLandmarks: List<NormalizedLandmark>? = null
 

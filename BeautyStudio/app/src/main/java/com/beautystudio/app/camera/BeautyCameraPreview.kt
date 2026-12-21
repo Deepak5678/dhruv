@@ -64,17 +64,35 @@ fun BeautyCameraPreview(
                     .requireLensFacing(lensFacing)
                     .build()
 
-                cameraProvider.unbindAll()
-                cameraProvider.bindToLifecycle(
-                    lifecycleOwner,
-                    selector,
-                    preview,
-                    imageCapture,
-                    videoCapture,
-                    analysis
-                )
-                onImageCaptureReady(imageCapture)
-                onVideoCaptureReady(videoCapture)
+                try {
+                    cameraProvider.unbindAll()
+                    cameraProvider.bindToLifecycle(
+                        lifecycleOwner,
+                        selector,
+                        preview,
+                        imageCapture,
+                        videoCapture,
+                        analysis
+                    )
+                    onImageCaptureReady(imageCapture)
+                    onVideoCaptureReady(videoCapture)
+                } catch (_: Exception) {
+                    try {
+                        cameraProvider.unbindAll()
+                        cameraProvider.bindToLifecycle(
+                            lifecycleOwner,
+                            CameraSelector.DEFAULT_BACK_CAMERA,
+                            preview,
+                            imageCapture,
+                            videoCapture,
+                            analysis
+                        )
+                        onImageCaptureReady(imageCapture)
+                        onVideoCaptureReady(videoCapture)
+                    } catch (_: Exception) {
+                        // Gracefully ignore on devices/emulators with no camera hardware
+                    }
+                }
             }, ContextCompat.getMainExecutor(context))
         }
     )

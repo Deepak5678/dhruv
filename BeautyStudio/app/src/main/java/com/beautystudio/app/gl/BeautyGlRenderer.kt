@@ -116,8 +116,23 @@ class BeautyGlRenderer {
 
     private var programId: Int = 0
 
+    private fun compileShader(type: Int, source: String): Int {
+        val shader = GLES30.glCreateShader(type)
+        GLES30.glShaderSource(shader, source)
+        GLES30.glCompileShader(shader)
+        return shader
+    }
+
     fun initialize() {
-        programId = GLES30.glCreateProgram()
+        val vertexShader = compileShader(GLES30.GL_VERTEX_SHADER, VERTEX_SHADER)
+        val fragmentShader = compileShader(GLES30.GL_FRAGMENT_SHADER, BEAUTY_FRAGMENT_SHADER)
+        programId = GLES30.glCreateProgram().also { program ->
+            GLES30.glAttachShader(program, vertexShader)
+            GLES30.glAttachShader(program, fragmentShader)
+            GLES30.glLinkProgram(program)
+        }
+        GLES30.glDeleteShader(vertexShader)
+        GLES30.glDeleteShader(fragmentShader)
     }
 
     fun uploadUniforms(state: BeautyState, analysis: FrameFaceAnalysis) {

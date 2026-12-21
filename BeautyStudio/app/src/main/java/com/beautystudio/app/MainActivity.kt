@@ -110,23 +110,27 @@ class MainActivity : ComponentActivity() {
             }
 
             val requestMediaAndLaunchVideo: () -> Unit = {
-                val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    arrayOf(Manifest.permission.READ_MEDIA_VIDEO)
-                } else {
-                    arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+                try {
+                    videoDocumentPicker.launch(arrayOf("video/*"))
+                } catch (_: Exception) {
+                    Toast.makeText(
+                        this,
+                        "No video picker app found on this device.",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
-                permissionLauncher.launch(perms)
-                videoDocumentPicker.launch(arrayOf("video/*"))
             }
 
             val requestMediaAndLaunchPhoto: () -> Unit = {
-                val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
-                } else {
-                    arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+                try {
+                    photoPicker.launch("image/*")
+                } catch (_: Exception) {
+                    Toast.makeText(
+                        this,
+                        "No photo picker app found on this device.",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
-                permissionLauncher.launch(perms)
-                photoPicker.launch("image/*")
             }
 
             when (destination) {
