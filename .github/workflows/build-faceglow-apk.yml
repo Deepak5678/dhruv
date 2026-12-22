@@ -36,6 +36,35 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Configure signing & Play Store secrets (if set)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          PLAY_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$PLAY_JSON" ]; then
+            echo "HAS_PLAY_KEY=true" >> "$GITHUB_ENV"
+          else
+            echo "HAS_PLAY_KEY=false" >> "$GITHUB_ENV"
+          fi
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/faceglow-upload.jks"
+            cat > faceglow/keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/faceglow-upload.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}
+          storeType=PKCS12
+          EOF
+            echo "HAS_SIGNING=true" >> "$GITHUB_ENV"
+            echo "Signing configured from GitHub Secrets."
+          else
+            echo "HAS_SIGNING=false" >> "$GITHUB_ENV"
+            echo "No signing secrets found; building unsigned AAB + debug APK."
+          fi
+
       - name: Build faceglow Debug APK
         working-directory: faceglow
         run: gradle assembleDebug --stacktrace
@@ -55,3 +84,13 @@ jobs:
         with:
           name: faceglow-release-aab
           path: faceglow/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload signed AAB to Google Play (optional, when service account secret is set)
+        if: env.HAS_SIGNING == 'true' && env.HAS_PLAY_KEY == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          packageName: com.faceglow.app
+          releaseFiles: faceglow/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: completed
