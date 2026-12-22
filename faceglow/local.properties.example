@@ -1,0 +1,5 @@
+# Android Studio generates local.properties automatically when you open the faceglow folder.
+# If building from the command line, copy this file to local.properties and set your SDK path:
+# Windows example: sdk.dir=C\:\\Users\\YOUR_NAME\\AppData\\Local\\Android\\Sdk
+# macOS example:   sdk.dir=/Users/YOUR_NAME/Library/Android/sdk
+# Linux example:   sdk.dir=/home/YOUR_NAME/Android/Sdk

@@ -60,7 +60,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     if (blob) {
       setLastBlob(blob);
       const ext = isVideo ? 'webm' : format;
-      triggerDownload(blob, `ai-beautystudio-${resolution}.${ext}`);
+      triggerDownload(blob, `faceglow-${resolution}.${ext}`);
       setStatusMessage(`${isVideo ? 'Video' : 'Photo'} downloaded to your device.`);
     } else {
       setStatusMessage(
@@ -90,13 +90,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
 
     const ext = isVideo ? 'webm' : format;
-    const file = new File([blob], `ai-beautystudio.${ext}`, { type: blob.type });
+    const file = new File([blob], `faceglow.${ext}`, { type: blob.type });
 
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({
-          title: 'AI BeautyStudio Edit',
-          text: 'Created with AI BeautyStudio',
+          title: 'faceglow Edit',
+          text: 'Created with faceglow',
           files: [file],
         });
         setStatusMessage(`Shared to ${platformLabel}.`);
@@ -106,7 +106,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       }
     }
 
-    triggerDownload(blob, `ai-beautystudio-${platformLabel.toLowerCase()}.${ext}`);
+    triggerDownload(blob, `faceglow-${platformLabel.toLowerCase()}.${ext}`);
     setStatusMessage(`Downloaded file ready for ${platformLabel}.`);
   };
 

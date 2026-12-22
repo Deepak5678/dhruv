@@ -40,8 +40,8 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
 
         {/* Mobile Top Title Header — First Display Page Name */}
         <div className="lg:hidden absolute top-0 left-0 right-0 px-5 pt-5">
-          <h1 className="font-display text-[38px] sm:text-[44px] font-semibold leading-none tracking-tight text-[#F5F2EE] drop-shadow">
-            AI BeautyStudio
+          <h1 className="font-display text-[42px] sm:text-[48px] font-semibold leading-none tracking-tight text-[#F5F2EE] drop-shadow">
+            faceglow
           </h1>
           <p className="mt-1.5 text-xs text-[#E4DFD8]">
             Photo · Video · Makeup Studio
@@ -61,8 +61,8 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
       <div className="relative z-10 w-full max-w-full lg:w-[460px] xl:w-[500px] shrink-0 bg-[#0B0C0F] lg:border-l lg:border-white/[0.08] flex flex-col justify-between px-4 sm:px-8 lg:px-10 py-4 sm:py-5 lg:py-10 -mt-10 lg:mt-0 rounded-t-3xl lg:rounded-none">
         {/* Desktop Title Zone */}
         <div className="hidden lg:block">
-          <h1 className="font-display text-[52px] font-semibold leading-[1.02] tracking-tight text-[#F5F2EE] text-balance">
-            AI BeautyStudio
+          <h1 className="font-display text-[56px] font-semibold leading-[1.02] tracking-tight text-[#F5F2EE] text-balance">
+            faceglow
           </h1>
           <p className="mt-3 text-sm text-[#A8A39C] leading-relaxed max-w-sm">
             Professional AI face beauty, makeup artistry, hair colour, contact lenses, and real-time video retouching.
@@ -124,7 +124,7 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
             className="w-full min-h-[48px] px-5 rounded-xl bg-[#E8B4A0] text-[#0B0C0F] text-sm font-semibold hover:bg-[#f1c6b6] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
           >
             <ImageIcon className="w-4 h-4" />
-            <span>Open AI BeautyStudio</span>
+            <span>Open faceglow</span>
           </button>
 
           {/* Secondary Mode Launch Buttons */}
@@ -162,6 +162,15 @@ export const BeautyStudioHome: React.FC<BeautyStudioHomeProps> = ({
               <span>Camera</span>
             </button>
           </div>
+
+          <a
+            href="/faceglow-android-studio.zip"
+            download="faceglow-android-studio.zip"
+            className="w-full min-h-[42px] px-4 rounded-xl bg-white/[0.04] border border-white/[0.1] text-xs font-medium text-[#D8D4CE] hover:bg-white/[0.09] hover:text-white transition-colors flex items-center justify-center gap-2"
+          >
+            <Download className="w-3.5 h-3.5 text-[#E8B4A0]" />
+            <span>Download faceglow Android Studio Project (.zip)</span>
+          </a>
         </div>
       </div>
     </div>

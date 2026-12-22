@@ -718,14 +718,14 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowHome(true)}
-            title="Back to AI BeautyStudio"
-            aria-label="Back to AI BeautyStudio"
+            title="Back to faceglow"
+            aria-label="Back to faceglow"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#D8D4CE] hover:bg-white/[0.07] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <span className="font-display text-lg sm:text-2xl font-semibold tracking-tight text-[#F5F2EE] whitespace-nowrap truncate">
-            AI BeautyStudio
+          <span className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#F5F2EE] whitespace-nowrap truncate">
+            faceglow
           </span>
         </div>
 

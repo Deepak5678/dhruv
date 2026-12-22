@@ -1,4 +1,0 @@
--keep class com.google.mediapipe.** { *; }
--keep class com.google.protobuf.** { *; }
--keep class androidx.media3.** { *; }
--keepattributes Signature,InnerClasses,EnclosingMethod

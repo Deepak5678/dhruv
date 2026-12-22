@@ -82,7 +82,7 @@ export function drawWatermarkOnCanvas(
   ctx.shadowBlur = 6;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('AI BeautyStudio', w - fontSize * 0.9, h - fontSize * 0.75);
+  ctx.fillText('faceglow', w - fontSize * 0.9, h - fontSize * 0.75);
   ctx.restore();
 }
 
