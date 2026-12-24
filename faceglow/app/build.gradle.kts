@@ -62,14 +62,14 @@ val hasReleaseSigning = releaseStoreFile != null &&
 
 android {
     namespace = "com.faceglow.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.faceglow.app"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     signingConfigs {
